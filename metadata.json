@@ -1,0 +1,7 @@
+{
+  "name": "نعيم الذاكرين - Naimaldakirine",
+  "description": "منصة إسلامية شاملة للأذكار، القرآن الكريم، مواقيت الصلاة، والأحاديث النبوية.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
