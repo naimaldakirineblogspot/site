@@ -69,7 +69,7 @@ body {
 }
 
 .animate-top-ticker {
-  animation: top-ticker 30s linear infinite;
+  animation: top-ticker 45s linear infinite;
 }
 
 @keyframes ticker {
@@ -78,11 +78,20 @@ body {
 }
 
 .animate-ticker {
-  animation: ticker 40s linear infinite;
+  animation: ticker 60s linear infinite;
 }
 
 .animate-ticker-fast {
-  animation: ticker-reverse 25s linear infinite;
+  animation: ticker-reverse 80s linear infinite;
+}
+
+@keyframes border-glow {
+  0%, 100% { border-color: rgba(212, 175, 55, 0.3); box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
+  50% { border-color: rgba(212, 175, 55, 0.8); box-shadow: 0 0 30px rgba(212, 175, 55, 0.5); }
+}
+
+.animate-border-glow {
+  animation: border-glow 4s ease-in-out infinite;
 }
 
 @keyframes ticker-reverse {

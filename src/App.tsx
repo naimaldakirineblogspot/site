@@ -611,25 +611,27 @@ const QuranTVView = ({ uiLang, t }: { uiLang: string, t: any }) => {
   const [searchError, setSearchError] = useState("");
   const [displayType, setDisplayType] = useState<'verse' | 'page'>('verse');
   const [fontScale, setFontScale] = useState(100);
+  
+  const [isSurahMenuOpen, setIsSurahMenuOpen] = useState(false);
+  const [isReciterMenuOpen, setIsReciterMenuOpen] = useState(false);
+  const [surahSearchQuery, setSurahSearchQuery] = useState("");
+  const [reciterSearchQuery, setReciterSearchQuery] = useState("");
 
   const getVerseFontSize = (text: string, isPlaying: boolean) => {
     const len = text.length;
     if (isPlaying) {
-      if (len < 50) return 'text-5xl sm:text-6xl md:text-7xl lg:text-9xl';
-      if (len < 100) return 'text-4xl sm:text-5xl md:text-6xl lg:text-8xl';
-      if (len < 200) return 'text-3xl sm:text-4xl md:text-5xl lg:text-7xl';
-      return 'text-2xl sm:text-3xl md:text-4xl lg:text-6xl';
+      // Fixed smaller size (16px equivalent is text-base, but for Arabic text-lg/xl is often better for legibility)
+      // The user specifically asked for "font 16", so I'll use text-base/text-lg
+      return 'text-base sm:text-lg md:text-xl lg:text-2xl';
     }
     if (len < 60) return 'text-xl sm:text-2xl md:text-3xl';
     return 'text-lg sm:text-xl md:text-2xl';
   };
 
   const getTranslationFontSize = (text: string, isPlaying: boolean) => {
-    const len = text.length;
     if (isPlaying) {
-      if (len < 100) return 'text-3xl sm:text-4xl md:text-5xl';
-      if (len < 200) return 'text-2xl sm:text-3xl md:text-4xl';
-      return 'text-xl sm:text-2xl md:text-3xl';
+      // Fixed smaller size (16px)
+      return 'text-sm sm:text-base md:text-lg';
     }
     return 'text-sm sm:text-base md:text-lg';
   };
@@ -888,10 +890,10 @@ const QuranTVView = ({ uiLang, t }: { uiLang: string, t: any }) => {
       )}
       </AnimatePresence>
 
-      <div className={`relative w-full transition-all duration-1000 ease-in-out ${isPlaying ? 'max-w-full aspect-[21/6] min-h-[85vh]' : 'max-w-[1280px] aspect-[9/16] sm:aspect-[3/4] md:aspect-video'} mx-auto overflow-hidden rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-[#D4AF37]/30`}
+      <div className={`relative w-full transition-all duration-1000 ease-in-out ${isPlaying ? 'max-w-full aspect-[21/6] min-h-[85vh] animate-border-glow border-2' : 'max-w-[1280px] aspect-[9/16] sm:aspect-[3/4] md:aspect-video border'} mx-auto overflow-hidden rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.8)] border-[#D4AF37]/40`}
            style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1565552643952-b5b63023e387?auto=format&fit=crop&w=1920&q=80")', backgroundSize: 'cover', backgroundPosition: 'center' }}>
         
-        <audio ref={audioRef} src={activeVerse ? activeVerse.audioUrl : undefined} onEnded={handleAyahEnded} />
+        <audio ref={audioRef} src={activeVerse ? activeVerse.audioUrl : undefined} onEnded={handleAyahEnded} preload="auto" />
 
         <div className="absolute inset-0 bg-black/70 mix-blend-multiply pointer-events-none"></div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40 pointer-events-none"></div>
@@ -906,50 +908,144 @@ const QuranTVView = ({ uiLang, t }: { uiLang: string, t: any }) => {
 
         {/* Surah Name Card (Hanging) */}
         <motion.div 
-          animate={isPlaying ? { rotate: [ -3, 3, -3 ] } : { rotate: [ -1, 1, -1 ] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          className={`absolute transition-all duration-1000 ease-in-out z-40 pointer-events-none origin-top top-0 right-0 md:right-4 w-auto opacity-100`}>
+          animate={isPlaying ? { rotate: 0 } : { rotate: [ -1, 1, -1 ] }}
+          transition={isPlaying ? { duration: 1 } : { duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          onMouseEnter={() => setIsSurahMenuOpen(true)}
+          onMouseLeave={() => setIsSurahMenuOpen(false)}
+          className={`absolute transition-all duration-1000 ease-in-out z-50 origin-top top-0 right-0 md:right-4 w-auto opacity-100 pointer-events-auto cursor-pointer`}>
           <div className="flex justify-center gap-6 mb-0">
             <div className="w-[1px] h-12 bg-gradient-to-b from-[#D4AF37] via-[#D4AF37]/40 to-[#D4AF37]/60"></div>
             <div className="w-[1px] h-12 bg-gradient-to-b from-[#D4AF37] via-[#D4AF37]/40 to-[#D4AF37]/60"></div>
           </div>
-          <div className={`flex flex-col items-center justify-center text-center transition-all duration-1000 ${isPlaying ? 'scale-[0.7] sm:scale-[0.8] md:scale-[0.9] origin-top pt-6' : 'scale-[0.5] sm:scale-[0.6] md:scale-[0.7] origin-top pt-2'}`}>
-            <div className="bg-gradient-to-b from-[#1a1a1a] to-black border-2 border-[#D4AF37]/60 rounded-lg p-3 md:p-5 shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_15px_rgba(212,175,55,0.2)] relative">
+          <div className={`flex flex-col items-center justify-center text-center transition-all duration-1000 ${isPlaying ? 'scale-[0.5] sm:scale-[0.55] md:scale-[0.6] origin-top pt-4' : 'scale-[0.5] sm:scale-[0.6] md:scale-[0.7] origin-top pt-2'}`}>
+            <div className={`bg-black/80 backdrop-blur-xl border-2 border-[#D4AF37] rounded-lg p-3 md:p-5 shadow-[0_0_25px_rgba(212,175,55,0.4)] relative group transition-all duration-500 ${isPlaying ? 'ring-2 ring-[#D4AF37]/30 ring-offset-2 ring-offset-black' : ''}`}>
               <span className="font-amiri text-[#D4AF37] text-sm md:text-xl text-glow block mb-1 opacity-80">
                 سورة
               </span>
-              <span className="font-amiri text-white text-xl md:text-4xl font-bold text-glow leading-tight block">
+              <span className="font-amiri text-white text-lg md:text-2xl font-bold text-glow leading-tight block">
                 {displaySurahName}
               </span>
               <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#D4AF37]/40 to-transparent my-2" />
-              <span className="font-cairo text-emerald-100/80 text-[10px] md:text-xs tracking-widest uppercase block">
-                {currentSurahInfo.nameEn}
-              </span>
+              <div className="flex flex-col gap-0.5">
+                <span className="font-cairo text-emerald-100/80 text-[10px] md:text-xs tracking-widest uppercase block">
+                  {currentSurahInfo.nameEn}
+                </span>
+                <span className="font-cairo text-[#D4AF37]/70 text-[9px] md:text-[11px] tracking-wide block italic">
+                  Sourate {currentSurahInfo.nameEn}
+                </span>
+              </div>
+
+              {/* Dropdown Menu */}
+              <AnimatePresence>
+                {isSurahMenuOpen && (
+                  <motion.div 
+                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                    className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-64 bg-black/90 backdrop-blur-2xl border border-[#D4AF37]/40 rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-[60]"
+                  >
+                    <div className="p-3 border-b border-[#D4AF37]/20">
+                      <input 
+                        type="text" 
+                        placeholder={t.searchSurah}
+                        value={surahSearchQuery}
+                        onChange={(e) => setSurahSearchQuery(e.target.value)}
+                        className="w-full bg-emerald-950/40 border border-[#D4AF37]/30 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#D4AF37] font-cairo"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
+                    <div className="max-h-[40vh] overflow-y-auto custom-scrollbar p-2 flex flex-col gap-1">
+                      {surahsList
+                        .filter(s => s.name.includes(surahSearchQuery) || s.englishName.toLowerCase().includes(surahSearchQuery.toLowerCase()))
+                        .map(s => (
+                        <button
+                          key={s.number}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedSurah(s.number);
+                            setPlaylistMode('surah');
+                            setIsSurahMenuOpen(false);
+                          }}
+                          className={`flex items-center justify-between px-4 py-3 rounded-lg transition-all ${selectedSurah === s.number ? 'bg-[#D4AF37] text-black font-bold' : 'text-emerald-100 hover:bg-[#D4AF37]/10'}`}
+                        >
+                          <span className="font-amiri text-lg">{s.name}</span>
+                          <span className="text-[10px] opacity-60 font-mono">{s.number}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </motion.div>
 
         {/* Reciter Name Card (Hanging) */}
         <motion.div 
-          animate={isPlaying ? { rotate: [ 3, -3, 3 ] } : { rotate: [ 1, -1, 1 ] }}
-          transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-          className={`absolute transition-all duration-1000 ease-in-out z-40 pointer-events-none origin-top top-0 left-0 md:left-4 w-auto opacity-100`}>
+          animate={isPlaying ? { rotate: 0 } : { rotate: [ 1, -1, 1 ] }}
+          transition={isPlaying ? { duration: 1 } : { duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+          onMouseEnter={() => setIsReciterMenuOpen(true)}
+          onMouseLeave={() => setIsReciterMenuOpen(false)}
+          className={`absolute transition-all duration-1000 ease-in-out z-50 origin-top top-0 left-0 md:left-4 w-auto opacity-100 pointer-events-auto cursor-pointer`}>
           <div className="flex justify-center gap-6 mb-0">
             <div className="w-[1px] h-12 bg-gradient-to-b from-[#D4AF37] via-[#D4AF37]/40 to-[#D4AF37]/60"></div>
             <div className="w-[1px] h-12 bg-gradient-to-b from-[#D4AF37] via-[#D4AF37]/40 to-[#D4AF37]/60"></div>
           </div>
-          <div className={`flex flex-col items-center justify-center text-center transition-all duration-1000 ${isPlaying ? 'scale-[0.7] sm:scale-[0.8] md:scale-[0.9] origin-top pt-6' : 'scale-[0.5] sm:scale-[0.6] md:scale-[0.7] origin-top pt-2'}`}>
-            <div className="bg-gradient-to-b from-[#1a1a1a] to-black border-2 border-[#D4AF37]/60 rounded-lg p-3 md:p-5 shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_15px_rgba(212,175,55,0.2)] relative">
+          <div className={`flex flex-col items-center justify-center text-center transition-all duration-1000 ${isPlaying ? 'scale-[0.5] sm:scale-[0.55] md:scale-[0.6] origin-top pt-4' : 'scale-[0.5] sm:scale-[0.6] md:scale-[0.7] origin-top pt-2'}`}>
+            <div className={`bg-black/80 backdrop-blur-xl border-2 border-[#D4AF37] rounded-lg p-3 md:p-5 shadow-[0_0_25px_rgba(212,175,55,0.4)] relative group transition-all duration-500 ${isPlaying ? 'ring-2 ring-[#D4AF37]/30 ring-offset-2 ring-offset-black' : ''}`}>
               <span className="font-amiri text-[#D4AF37] text-sm md:text-xl text-glow block mb-1 opacity-80">
                 القارئ
               </span>
-              <span className="font-amiri text-white text-xl md:text-3xl font-bold text-glow leading-tight block">
+              <span className="font-amiri text-white text-lg md:text-2xl font-bold text-glow leading-tight block">
                 {currentReciter?.name.split(' (')[0]}
               </span>
               <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#D4AF37]/40 to-transparent my-2" />
               <span className="font-cairo text-emerald-100/80 text-[10px] md:text-xs tracking-widest uppercase block" dir="ltr">
                 {currentReciter?.nameFr}
               </span>
+
+              {/* Dropdown Menu */}
+              <AnimatePresence>
+                {isReciterMenuOpen && (
+                  <motion.div 
+                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                    className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-72 bg-black/90 backdrop-blur-2xl border border-[#D4AF37]/40 rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-[60]"
+                  >
+                    <div className="p-3 border-b border-[#D4AF37]/20">
+                      <input 
+                        type="text" 
+                        placeholder="ابحث عن قارئ..."
+                        value={reciterSearchQuery}
+                        onChange={(e) => setReciterSearchQuery(e.target.value)}
+                        className="w-full bg-emerald-950/40 border border-[#D4AF37]/30 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#D4AF37] font-cairo"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
+                    <div className="max-h-[40vh] overflow-y-auto custom-scrollbar p-2 flex flex-col gap-1">
+                      {RECITERS
+                        .filter(r => r.name.includes(reciterSearchQuery) || r.nameFr.toLowerCase().includes(reciterSearchQuery.toLowerCase()))
+                        .map(r => (
+                        <button
+                          key={r.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedReciter(r.id);
+                            setIsReciterMenuOpen(false);
+                          }}
+                          className={`flex items-center justify-between px-4 py-3 rounded-lg transition-all ${selectedReciter === r.id ? 'bg-[#D4AF37] text-black font-bold' : 'text-emerald-100 hover:bg-[#D4AF37]/10'}`}
+                        >
+                          <div className="flex flex-col items-start">
+                            <span className="font-amiri text-lg">{r.name.split(' (')[0]}</span>
+                            <span className="text-[10px] opacity-60 font-cairo">{r.nameFr}</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </motion.div>
