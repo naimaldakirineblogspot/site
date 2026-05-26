@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { HISN_AL_MUSLIM } from './data/azkar';
 import { ARBAEEN_HADITHS } from './data/hadiths';
 import { Home, Tv, BookOpen, Radio, Sparkles, Quote, Settings, ShieldCheck, Info, ChevronDown, Heart } from 'lucide-react';
@@ -2719,6 +2720,7 @@ export default function App() {
           </div>
         </div>
       )}
+      <Analytics />
     </div>
   );
 }
